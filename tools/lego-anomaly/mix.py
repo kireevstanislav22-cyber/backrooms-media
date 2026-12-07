@@ -1,4 +1,5 @@
-# Original soundtrack for the brick anomaly shorts: music box -> riser -> phonk drop + synced foley. No background hiss.
+# Original soundtrack for the brick anomaly shorts: music box -> tonal rise -> phonk drop + synced foley.
+# RULE (07.12): no noise at all — every layer is tonal (no hiss, no noise risers/swooshes/hats).
 # usage: python3 mix.py events.json out.wav seed
 import json, sys, numpy as np
 from scipy.signal import butter, sosfilt
@@ -33,11 +34,10 @@ for k, n in enumerate(mel):
 # low pad drone (sine, no noise)
 d = tvec(DROP); pad = (np.sin(2 * np.pi * nf(KEYS - 12) * d) + .5 * np.sin(2 * np.pi * nf(KEYS - 5) * d)) * np.clip(d / 1.5, 0, 1) * .05
 add(pad, 0)
-# riser into the drop (pitched sweep + short filtered noise), then 60 ms of silence before the drop
+# tonal rise into the drop (pitched sweep, no noise), then 60 ms of silence before the drop
 d = tvec(DROP - .06 - (ON - .4)); fr = 200 * 2 ** (d / d[-1] * 3.5); ph = 2 * np.cumsum(np.pi * fr / SR)
 rs = (np.sin(ph) * .5 + np.sign(np.sin(ph)) * .08) * (d / d[-1]) ** 2 * .22
-nz = bp(rng.standard_normal(len(d)), 1500, 6000) * (d / d[-1]) ** 3 * .05
-add(rs + nz, ON - .4)
+add(rs, ON - .4)
 
 # —— phonk from the drop ——
 def kick808(f0, dur=.55):
@@ -47,11 +47,12 @@ def cowbell(f, dur=.28):
     d = tvec(dur); s = np.sign(np.sin(2 * np.pi * f * d)) + np.sign(np.sin(2 * np.pi * f * 1.48 * d))
     return bp(s, f * .8, f * 3.2) * np.exp(-d * 13) * .35
 def hat(dur=.05):
-    d = tvec(dur); return hp(rng.standard_normal(len(d)), 7000) * np.exp(-d * 90) * .25
+    d = tvec(dur); s = sum(np.sign(np.sin(2 * np.pi * f * d)) for f in (205.3, 304.4, 369.6, 522.7, 540, 800))  # 808-style metallic hat, tonal
+    return hp(s, 7000) * np.exp(-d * 90) * .12
 def clap():
-    d = tvec(.22); n = bp(rng.standard_normal(len(d)), 900, 5000)
-    env = np.exp(-d * 22) + .6 * np.exp(-np.maximum(d - .012, 0) * 30) * (d > .012)
-    return (n * env * .55 + np.sin(2 * np.pi * 190 * d) * np.exp(-d * 30) * .3)
+    d = tvec(.22); env = np.exp(-d * 22) + .6 * np.exp(-np.maximum(d - .012, 0) * 30) * (d > .012)
+    body = np.sin(2 * np.pi * 190 * d) + .6 * np.sin(2 * np.pi * 330 * d) + .3 * np.sin(2 * np.pi * 512 * d)
+    return body * env * .35
 bass_roots = [0, 0, -4, -2]
 cow = [12, 15, 12, 19, 17, 15, 12, 10, 12, 15, 19, 22, 19, 17, 15, 12]
 end = CARD + 2.6
@@ -76,19 +77,20 @@ d = tvec(1.8); add(sum(np.sin(2 * np.pi * nf(KEYS + 12 + n) * d) * np.exp(-d * 2
 
 # —— foley ——
 def click(p=1.):
-    d = tvec(.06); n = rng.standard_normal(len(d)) * np.exp(-d * 400)
-    return (n * .5 + np.sin(2 * np.pi * 2900 * p * d) * np.exp(-d * 120) * .5 + np.sin(2 * np.pi * 4600 * p * d) * np.exp(-d * 160) * .35) * .55
+    d = tvec(.06)
+    return (np.sin(2 * np.pi * 2900 * p * d) * np.exp(-d * 120) * .5 + np.sin(2 * np.pi * 4600 * p * d) * np.exp(-d * 160) * .35) * .55
 def thump(v=1.):
-    d = tvec(.35); return (np.sin(2 * np.pi * 85 * d * (1 + .6 * np.exp(-d * 30))) * np.exp(-d * 14) + lp(rng.standard_normal(len(d)), 400) * np.exp(-d * 30) * .5) * .7 * v
+    d = tvec(.35); return (np.sin(2 * np.pi * 85 * d * (1 + .6 * np.exp(-d * 30))) * np.exp(-d * 14) + .4 * np.sin(2 * np.pi * 55 * d) * np.exp(-d * 20)) * .7 * v
 def swoosh(dur=.45):
-    d = tvec(dur); env = np.sin(np.pi * d / dur) ** 2; return bp(rng.standard_normal(len(d)), 500, 2500) * env * .25
+    d = tvec(dur); env = np.sin(np.pi * d / dur) ** 2; f = 300 * 2 ** (d / dur * 2)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env * .15
 def ding():
     d = tvec(1.4); return (np.sin(2 * np.pi * 1318 * d) + .5 * np.sin(2 * np.pi * 2637 * d) + .2 * np.sin(2 * np.pi * 3950 * d)) * np.exp(-d * 3) * .2
 def creak(dur=.7):
-    d = tvec(dur); f = 140 + 40 * np.sin(2 * np.pi * 3 * d) + rng.standard_normal(len(d)).cumsum() * .02
+    d = tvec(dur); f = 140 + 40 * np.sin(2 * np.pi * 3 * d) + 15 * np.sin(2 * np.pi * 7.3 * d)
     s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)); return bp(s, 300, 2500) * np.sin(np.pi * d / dur) * .18
 def scrape():
-    d = tvec(.25); return bp(rng.standard_normal(len(d)), 600, 1800) * np.exp(-d * 9) * .35 + thump(.4)[:len(d)]
+    d = tvec(.25); s = np.sign(np.sin(2 * np.pi * (110 - 60 * d) * d)); return lp(s, 900) * np.exp(-d * 9) * .25 + thump(.4)[:len(d)]
 def stinger():
     d = tvec(.9); s = sum(np.sign(np.sin(2 * np.pi * nf(KEYS - 12 + n) * d)) for n in (0, 1, 6))
     return np.tanh(lp(s, 1800) * 1.2) * np.exp(-d * 4) * .3
