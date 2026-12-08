@@ -1,4 +1,4 @@
-// Five anomalies of Backrooms: Escape Denied, each built from bricks
+// Anomalies of Backrooms: Escape Denied, each built from bricks
 import * as THREE from 'three';
 import { COL, BRICK, PLATE } from './bricks.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -176,5 +176,99 @@ export const FILMS = {
     },
     shots: [[0, 2.3, 'intro'], [2.3, 4.3, 'build'], [4.3, 7.3, 'drop'], [7.3, 8.6, 'fin'], [8.6, 99, 'card']],
     events: () => [['swoosh', 4.3]],
+  },
+
+  // ——————————————————— 6. Vending machines
+  vending: {
+    hook: 'RULE #4: never buy from the last machine', hookRed: true,
+    title: 'THE LAST VENDING MACHINE', sub: 'ANOMALY', center: V(0, 0, -16),
+    lines: [[.5, 2.3, 'A row of vending machines…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, 'I pressed a button'], [4.35, 5.95, 'They all stepped closer'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Out of order.']],
+    objects() {
+      const o = [], cols = [COL.red, COL.blue, '#2a2f36', COL.green, COL.orange];
+      const machine = c => { const p = [];
+        for (let i = 0; i < 6; i++) p.push(B(4, 3, c, 0, i * BRICK, 0));
+        p.push(B(1, 1, '#cfe9ff', -.6, 1.2, 1.55, { tile: true, sx: 2.6, sz: .2, h: 4.6, glow: '#dff2ff', gi: 2.2, on: 0 }), B(1, 1, '#111', 1.5, 2.4, 1.55, { tile: true, sx: .6, sz: .2 }),
+          P(4, 3, '#222', 0, 6 * BRICK, 0), P(1, 1, '#300', -.6, 6.2, 1.55, { tile: true, glow: '#ff2a1a', gi: 5, sx: .5, sz: .2 }), P(1, 1, '#300', .6, 6.2, 1.55, { tile: true, glow: '#ff2a1a', gi: 5, sx: .5, sz: .2 }));
+        return p; };
+      [-12, -6, 0, 6, 12].forEach((x, i) => o.push({ parts: machine(cols[i]), home: [x, -24, 0], scale: 1.2, stagger: .05, move(t, { T, BEAT, seg, eo }) {
+        const b = (t - T.drop) / BEAT - i * .25; let z = -24, y = 0;
+        if (b > 0) { const ph = seg(b % 1, 0, .3); z = -24 + (Math.floor(b) + eo(ph)) * 2.4; y = Math.sin(ph * Math.PI) * .9; }
+        if (t > T.run) z += (t - T.run) * 5;
+        return { x, z, y, ry: 0 };
+      } }));
+      return o;
+    },
+    events: (T, BEAT) => { const e = [['ding', 3.7]]; for (let i = 0; i < 12; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
+  },
+
+  // ——————————————————— 7. Watching TVs
+  tvs: {
+    hook: 'If every TV turns on at once… run', hookRed: true,
+    title: 'THE WATCHING TVS', sub: 'ANOMALY', center: V(0, 0, -18),
+    lines: [[.5, 2.3, 'A wall of old TVs…'], [2.4, 3.65, '…it builds itself'], [3.7, 4.3, 'They all turned on.'], [4.35, 5.95, 'Every screen is watching me'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Stay tuned.']],
+    objects() {
+      const o = [];
+      const tv = (k) => [B(4, 3, k % 2 ? '#6b4a2b' : '#3a3d42', 0, 0, 0), B(4, 3, k % 2 ? '#6b4a2b' : '#3a3d42', 0, BRICK, 0), B(4, 3, k % 2 ? '#6b4a2b' : '#3a3d42', 0, 2 * BRICK, 0),
+        B(1, 1, '#0b1a12', 0, .4, 1.55, { tile: true, sx: 3, sz: .2, h: 2.8, glow: '#7dffb0', gi: 1.6, on: 3.7 }),
+        P(1, 1, '#300', -.7, 2.0, 1.62, { tile: true, glow: '#ff2a1a', gi: 6, sx: .5, sz: .2, on: 3.7 }), P(1, 1, '#300', .7, 2.0, 1.62, { tile: true, glow: '#ff2a1a', gi: 6, sx: .5, sz: .2, on: 3.7 })];
+      let k = 0;
+      for (let r = 0; r < 3; r++) for (let c = -2; c <= 2; c++) { const i = k++, x = c * 5, y0 = r * 4.2;
+        o.push({ parts: tv(i), home: [x, -26, 0], stagger: .04, move(t, { T, BEAT, seg, eo }) {
+          let z = -26, y = y0; const b = (t - T.drop) / BEAT - ((i * 7) % 5) * .2;
+          if (b > 1) { const ph = seg(b % 1, 0, .3); z = -26 + (Math.floor(b) - 1 + eo(ph)) * 1.8; y = y0 + Math.sin(ph * Math.PI) * .6; }
+          if (t > T.run) { z += (t - T.run) * 6; y = Math.max(0, y - (t - T.run) * 4); }
+          return { x, z, y, ry: 0 };
+        } }); }
+      return o;
+    },
+    events: (T, BEAT) => { const e = [['ding', 3.7]]; for (let i = 0; i < 10; i++) e.push(['hop', T.drop + (i + 1.4) * BEAT, { v: .6 }]); return e; },
+  },
+
+  // ——————————————————— 8. Waiting bears
+  bears: {
+    hook: 'RULE #5: never look the bears in the eyes', hookRed: true,
+    title: 'THE WAITING BEARS', sub: 'ANOMALY', center: V(0, 0, -16),
+    lines: [[.5, 2.3, 'A playroom in the Backrooms'], [2.4, 3.65, '…the bears build themselves'], [3.7, 4.3, 'They looked at me.'], [4.35, 5.95, 'They want to play…'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Hide and seek.']],
+    objects() {
+      const o = [], fur = ['#a0663a', '#c58c4f', '#8a5530', '#d9a066'];
+      const bear = c => [B(2, 2, c, 0, 0, 0), B(2, 2, c, 0, BRICK, 0), Rd(.5, BRICK, c, -1.5, .6, 0), Rd(.5, BRICK, c, 1.5, .6, 0), Rd(.5, PLATE * 2, c, -.6, 0, 1.3), Rd(.5, PLATE * 2, c, .6, 0, 1.3),
+        B(2, 2, c, 0, 2 * BRICK, 0), B(2, 2, c, 0, 3 * BRICK, 0, { h: PLATE * 2 }), Rd(.5, PLATE * 2, c, -1, 3 * BRICK + .8, 0), Rd(.5, PLATE * 2, c, 1, 3 * BRICK + .8, 0),
+        P(1, 1, '#f0d9b5', 0, 2.6, 1.02, { tile: true, sx: .9, sz: .2 }),
+        P(1, 1, '#200', -.5, 3.1, 1.02, { tile: true, glow: '#ff2a1a', gi: 5, sx: .35, sz: .2, on: 3.7 }), P(1, 1, '#200', .5, 3.1, 1.02, { tile: true, glow: '#ff2a1a', gi: 5, sx: .35, sz: .2, on: 3.7 })];
+      let k = 0;
+      for (const z of [-26, -20, -14]) for (const x of [-9, -3, 3, 9]) { const i = k++, d = (i * 5) % 7;
+        o.push({ parts: bear(fur[i % 4]), home: [x, z, 0], scale: 1.4, stagger: .05, move(t, { T, BEAT, seg, eo, lerp }) {
+          const ry = t < T.on ? (i % 2 ? .9 : -.9) : lerp(i % 2 ? .9 : -.9, 0, seg(t, T.on, T.on + .08));
+          let zz = z, y = 0; const b = (t - T.drop) / BEAT - d * .3;
+          if (b > 0) { const ph = seg(b % 1, 0, .35); zz = z + (Math.floor(b) + eo(ph)) * 2.2; y = Math.sin(ph * Math.PI) * 1.4; }
+          if (t > T.run) zz += (t - T.run) * 6;
+          return { x, z: zz, y, ry };
+        } }); }
+      return o;
+    },
+    events: (T, BEAT) => { const e = [['ding', 3.7]]; for (let i = 0; i < 12; i++) e.push(['hop', T.drop + (i + .35) * BEAT, { v: .6 }]); return e; },
+  },
+
+  // ——————————————————— 9. Lockers
+  lockers: {
+    hook: 'Locker 13 was never opened… until now', hookRed: false,
+    title: 'THE LOCKER HALL', sub: 'ANOMALY', center: V(0, 0, -16),
+    lines: [[.5, 2.3, 'An empty school hallway'], [2.4, 3.65, '…the lockers build themselves'], [3.7, 4.3, 'Locker 13 opened.'], [4.35, 5.95, 'Then all of them did'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Class dismissed.']],
+    objects() {
+      const o = [];
+      const locker = (c) => [...[0, 1, 2, 3, 4, 5].map(i => B(2, 2, c, 0, i * BRICK, 0)), B(1, 1, c, .5, 0, 1.05, { h: 6 * BRICK, sx: 1.9, sz: .12, pivot: 1, tile: true }),
+        B(1, 1, '#090909', 0, 0, .98, { h: 6 * BRICK, sx: 1.8, sz: .1, tile: true }), P(1, 1, '#200', -.35, 5.3, .9, { tile: true, glow: '#ff2a1a', gi: 6, sx: .3, sz: .2, on: 3.7 }), P(1, 1, '#200', .35, 5.3, .9, { tile: true, glow: '#ff2a1a', gi: 6, sx: .3, sz: .2, on: 3.7 })];
+      let n = 0;
+      for (const side of [-1, 1]) for (let j = 0; j < 7; j++) { const i = n++, z = -34 + j * 4, home = [side * 9, z, side < 0 ? Math.PI / 2 : -Math.PI / 2];
+        o.push({ parts: locker(side < 0 ? COL.blue : '#2a7f62'), home, scale: 1.3, stagger: .04, pivot: [.95, 0, 1.05], move(t, { T, BEAT, seg, eo }) {
+          const first = i === 3; const t0 = first ? T.on : T.drop + ((i * 3) % 7) * BEAT * .25;
+          const piv = -1.9 * eo(seg(t, t0, t0 + .15)); let x = home[0];
+          const b = (t - T.drop) / BEAT - 1; if (b > 0) x = home[0] * (1 - Math.min(.4, (Math.floor(b) + eo(seg(b % 1, 0, .3))) * .06));
+          let zz = z; if (t > T.run) zz += (t - T.run) * 4;
+          return { x, z: zz, y: 0, ry: home[2], piv };
+        } }); }
+      return o;
+    },
+    events: (T, BEAT) => { const e = [['creak', 3.7]]; for (let i = 0; i < 12; i++) e.push(['click', T.drop + i * BEAT * .25 * 1.75, { v: .9 }]); for (let i = 1; i < 9; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .6 }]); return e; },
   },
 };
