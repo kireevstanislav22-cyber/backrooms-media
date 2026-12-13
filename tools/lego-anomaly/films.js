@@ -272,3 +272,104 @@ export const FILMS = {
     events: (T, BEAT) => { const e = [['creak', 3.7]]; for (let i = 0; i < 12; i++) e.push(['click', T.drop + i * BEAT * .25 * 1.75, { v: .9 }]); for (let i = 1; i < 9; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .6 }]); return e; },
   },
 };
+
+// ——————————————————— 10–14 (13.12)
+const EYES = (y, z, dx = .45, on = 3.7, s = .4) => [P(1, 1, '#200', -dx, y, z, { tile: true, glow: '#ff2a1a', gi: 6, sx: s, sz: .2, on }), P(1, 1, '#200', dx, y, z, { tile: true, glow: '#ff2a1a', gi: 6, sx: s, sz: .2, on })];
+FILMS.centipede = {
+  hook: "RULE #6: don't look away from the chairs", hookRed: true,
+  title: 'THE CENTIPEDE CHAIRS', sub: 'ANOMALY', center: V(0, 0, -22),
+  lines: [[.5, 2.3, 'A line of chairs in the Backrooms…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, 'I looked away.'], [4.35, 5.95, 'They became ONE.'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Take a seat.']],
+  objects() {
+    const o = [];
+    for (let i = 0; i < 9; i++) { const z0 = -12 - i * 3.3, x0 = 4.5 * Math.sin(i * .8);
+      o.push({ parts: [...chair(PARTY[i]), ...EYES(4.6, -.45, .55)], home: [x0, z0, 0], scale: 1.25, move(t, { T, seg, eo }) {
+        let p = 0; if (t > T.drop) p = (t - T.drop) * 5.5; if (t > T.run) p += (t - T.run) * 4;
+        const k = i * .8 - p * .26, x = 4.5 * Math.sin(k), z = z0 + p, y = t > T.drop ? Math.abs(Math.sin(p * .9 + i)) * 1.1 : 0;
+        return { x, z, y, ry: t > T.drop ? -Math.cos(k) * .45 : 0 };
+      } }); }
+    return o;
+  },
+  events: (T, BEAT) => { const e = [['ding', 3.7], ['creak', T.drop, { v: 1 }]]; for (let i = 0; i < 14; i++) e.push(['thump', T.drop + (i + .3) * BEAT * .75, { v: .6 }]); return e; },
+};
+FILMS.doors = {
+  hook: 'In this town, every door leads back HERE', hookRed: false,
+  title: 'THE TOWN OF DOORS', sub: 'ANOMALY', center: V(0, 0, -20),
+  lines: [[.5, 2.3, 'In this town there are only doors…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, 'One door opened.'], [4.35, 5.95, 'Then all of them did…'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Welcome home.']],
+  objects() {
+    const o = [], cols = [COL.red, COL.blue, COL.white, COL.green, '#8a5a2b', COL.orange, '#a5499b'];
+    const door = c => [...[0, 1, 2, 3, 4, 5].flatMap(i => [B(1, 1, COL.tan, -2, i * BRICK, 0), B(1, 1, COL.tan, 2, i * BRICK, 0)]), B(5, 1, COL.tan, 0, 6 * BRICK, 0),
+      B(1, 1, '#080808', 0, 0, -.25, { tile: true, sx: 3, sz: .3, h: 6 * BRICK }), ...EYES(5.2, .0, .5, 99),
+      B(1, 1, c, 0, 0, .3, { tile: true, sx: 3, sz: .3, h: 6 * BRICK, pivot: 1 }), Rd(.3, .4, COL.yellow, 1.0, 3.4, .55, { pivot: 1 })];
+    const spots = [[-11, -12], [11, -12], [-5.5, -19], [5.5, -19], [-11, -27], [0, -27], [11, -27]];
+    spots.forEach(([x, z], i) => { const tOpen = i === 5 ? 3.7 : 4.35 + ((i * 3) % 7) * .18;
+      o.push({ parts: door(cols[i]).map(p => p.glow ? { ...p, on: tOpen + .1 } : p), home: [x, z, 0], scale: 1.3, stagger: .04, pivot: [-1.5, 0, .3], move(t, { T, BEAT, seg, eo }) {
+        const piv = -1.8 * eo(seg(t, tOpen, tOpen + .25)); let zz = z, y = 0; const b = (t - T.drop) / BEAT - 1 - (i % 3) * .3;
+        if (b > 0) { const ph = seg(b % 1, 0, .35); zz = z + (Math.floor(b) + eo(ph)) * 2.2; y = Math.sin(ph * Math.PI) * 1; }
+        if (t > T.run) zz += (t - T.run) * 5;
+        return { x, z: zz, y, ry: 0, piv };
+      } }); });
+    return o;
+  },
+  events: (T, BEAT) => { const e = [['creak', 3.7, { v: 1 }]]; for (let i = 0; i < 6; i++) e.push(['creak', 4.35 + i * .18, { v: .5 }]); for (let i = 1; i < 10; i++) e.push(['thump', T.drop + (i + .35) * BEAT, { v: .7 }]); return e; },
+};
+FILMS.clocks = {
+  hook: 'RULE #7: never be awake at 3:00', hookRed: true,
+  title: 'THE 3:00 CLOCKS', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'A room full of old clocks…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, 'It is 3:00.'], [4.35, 5.95, 'They all woke up'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Time is up.']],
+  objects() {
+    const o = [], wood = ['#6b4a2b', '#8a5a2b', '#4a3220', '#a8743f'];
+    const clock = c => [...[0, 1, 2, 3, 4, 5].map(i => B(3, 2, c, 0, i * BRICK, 0)), B(4, 2, c, 0, 0, 0, { h: PLATE * 2 }), P(4, 3, c, 0, 6 * BRICK, 0), B(2, 1, c, 0, 6 * BRICK + PLATE, 0),
+      B(1, 1, '#fbf3dc', 0, 4.4, 1.03, { tile: true, sx: 2.4, sz: .15, h: 2.3, glow: '#ffe7b0', gi: .9, on: 0 }),
+      B(1, 1, '#111', 0, 5.55, 1.15, { tile: true, sx: .18, sz: .1, h: .95 }), B(1, 1, '#111', .42, 5.47, 1.15, { tile: true, sx: .85, sz: .1, h: .16 }),
+      B(1, 1, '#120a05', 0, .9, 1.03, { tile: true, sx: 1.6, sz: .15, h: 3 }), Rd(.4, .3, COL.yellow, 0, 1.3, 1.1, { glow: '#ffc840', gi: 1.5, on: 0 }), ...EYES(3.1, 1.12, .4)];
+    let k = 0;
+    for (const [z, xs] of [[-12, [-10, 10]], [-19, [-5, 5]], [-26, [-10, 0, 10]]]) for (const x of xs) { const i = k++;
+      o.push({ parts: clock(wood[i % 4]), home: [x, z, 0], scale: 1.35, stagger: .05, move(t, { T, BEAT, seg, eo }) {
+        let zz = z, y = 0; const b = (t - T.drop) / BEAT - (i % 3) * .33;
+        if (b > 0) { const ph = seg(b % 1, 0, .3); zz = z + (Math.floor(b) + eo(ph)) * 2; y = Math.sin(ph * Math.PI) * .9; }
+        if (t > T.run) zz += (t - T.run) * 5;
+        return { x, z: zz, y, ry: Math.sin(t * 8 + i) * (t > T.drop ? .08 : 0) };
+      } }); }
+    return o;
+  },
+  events: (T, BEAT) => { const e = [['ding', 3.7], ['ding', 3.95], ['ding', 4.2]]; for (let i = 0; i < 12; i++) e.push(['click', 1.0 + i * .2, { v: .4 }]); for (let i = 0; i < 10; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
+};
+FILMS.mannequins = {
+  hook: 'First to react loses… they only move when you blink', hookRed: false,
+  title: 'THE MANNEQUIN HALL', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Mannequins in the Backrooms…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, "Don't react."], [4.35, 5.95, 'They turned around…'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'You reacted.']],
+  objects() {
+    const o = [], skin = '#e8dcc8';
+    const man = () => [B(1, 1, skin, -.6, 0, 0), B(1, 1, skin, -.6, BRICK, 0), B(1, 1, skin, -.6, 2 * BRICK, 0), B(1, 1, skin, .6, 0, 0), B(1, 1, skin, .6, BRICK, 0), B(1, 1, skin, .6, 2 * BRICK, 0),
+      B(3, 2, skin, 0, 3 * BRICK, 0), B(3, 2, skin, 0, 4 * BRICK, 0), B(3, 2, skin, 0, 5 * BRICK, 0, { h: PLATE * 2 }), B(1, 1, skin, -2, 4 * BRICK, 0), B(1, 1, skin, 2, 4 * BRICK, 0), B(1, 1, skin, -2, 3 * BRICK, 0), B(1, 1, skin, 2, 3 * BRICK, 0),
+      Rd(.5, PLATE, skin, 0, 5 * BRICK + PLATE * 2, 0), Rd(1, BRICK * 1.4, skin, 0, 5 * BRICK + PLATE * 3, 0), ...EYES(7.7, .98, .38, 3.7, .32)];
+    let k = 0;
+    for (const z of [-26, -20, -14]) for (const x of [-10, -3.5, 3.5, 10]) { const i = k++, d = (i * 5) % 7;
+      o.push({ parts: man(), home: [x + (z === -20 ? 1.5 : 0), z, Math.PI], scale: 1.35, stagger: .05, move(t, { T, BEAT, seg, lerp }) {
+        const ry = lerp(Math.PI, 0, seg(t, T.on + d * .03, T.on + d * .03 + .06)); let zz = z;
+        const b = (t - T.drop) / BEAT - d * .2; if (b > 0) zz = z + Math.floor(b) * 2.2;
+        if (t > T.run) zz += (t - T.run) * 6;
+        return { x: x + (z === -20 ? 1.5 : 0), z: zz, y: 0, ry };
+      } }); }
+    return o;
+  },
+  events: (T, BEAT) => { const e = [['ding', 3.7], ['creak', T.on + .05, { v: .8 }]]; for (let i = 0; i < 12; i++) e.push(['scrape', T.drop + (i + .2) * BEAT, { v: .7 }]); return e; },
+};
+FILMS.pool = { ...FILMS.generate,
+  hook: 'This level builds itself… and it is FLOODED', hookRed: false,
+  title: 'THE ENDLESS POOLROOMS', sub: 'EVERY ROOM IS GENERATED AS YOU WALK', fog: '#0f2f38',
+  lines: [[.5, 2.3, 'Nothing is here… yet'], [2.4, 4.3, '…the poolrooms build as I walk'], [4.35, 5.95, 'Same water. Every room.'], [5.95, 7.3, '…so where does it end?'], [7.3, 8.6, "It doesn't."]],
+  objects() {
+    const o = [], tiles = ['#f4f4f1', '#e3f1f4', '#cfe8ee'];
+    for (let k = 0; k < 9; k++) {
+      const z = 24 - 12 * k, p = [P(24, 12, '#e3f1f4', 0, -PLATE, 0, { tile: true }), P(16, 10, '#2ba3c8', 0, 0, 0, { tile: true, glow: '#1d8fb5', gi: .6, on: 0 })];
+      for (const side of [-1, 1]) for (let r = 0; r < 5; r++) for (const dz of [-3, 3]) p.push(B(1, 6, tiles[(r + k + (dz > 0)) % 3], side * 12.5, r * 2.4, dz, { h: 2.4, tile: true }));
+      if (k % 2) p.push(B(1, 2, '#1b2a34', side2(k) * 11.5, 4.8, 0, { h: 2.4, tile: true }));
+      p.push(B(26, 2, '#dfeef2', 0, 12, 0, { h: PLATE * 2 }), P(6, 2, '#fffbe8', 0, 11.6, 0, { tile: true, glow: '#eafcff', gi: 2.5, on: 0 }));
+      const tb = Math.max(0, (30 - z - 15) / 7);
+      o.push({ parts: p, home: [0, z, 0], prebuilt: k === 0, b0: tb - .95, b1: tb });
+    }
+    return o;
+  },
+};
+function side2(k) { return k % 4 === 1 ? -1 : 1; }
