@@ -13,3 +13,4 @@ More: https://github.com/tomrodd/kolcut-music/releases/tag/v1 (40 tracks)
 - fma-lfm-dance-robot-activate.mp3 — "Dance Robot ACTIVATE" by Loyalty Freak Music, CC0 1.0 (beat from ~6 s)
 Source: github.com/tomrodd/kolcut-music release v1 (FMA CC0 tracks).
 - fma-lfm-roller-fever.mp3 — "Roller Fever" by Loyalty Freak Music, CC0 1.0 (from ~5 s)
+- fma-holizna-game-boi-2.mp3 — "Game BOI 2" by HoliznaCC0, CC0 1.0 (beat from ~7.6 s)
