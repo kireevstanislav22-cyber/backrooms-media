@@ -383,8 +383,8 @@ FILMS.lamps = {
   objects() {
     const o = [], shades = ['#f4e3b0', '#f1c27d', '#e9d8a6', '#ffd9a0'];
     const lamp = c => [P(3, 3, COL.dgray, 0, 0, 0), ...[0, 1, 2, 3, 4, 5, 6].map(i => Rd(.35, BRICK, COL.dgray, 0, PLATE + i * BRICK, 0)),
-      Cn(2.2, 2.6, c, 0, PLATE + 7 * BRICK, 0, { glow: '#ffe2a0', gi: 2.4, on: 0, lamp: true }),
-      ...EYES(PLATE + 7 * BRICK + .5, 1.55, .5, 3.85, .35)];
+      Cn(2.2, 2.6, c, 0, PLATE + 7 * BRICK, 0, { glow: '#ffe2a0', gi: 2.4, on: 0, lamp: true }), Cn(1.4, 1.6, '#111', 0, PLATE + 7 * BRICK - .05, 0),
+      ...EYES(PLATE + 7 * BRICK + .3, 1.75, .5, 3.85, .5).map(e => ({ ...e, gi: 12 }))];
     let k = 0;
     for (const [z, xs] of [[-12, [-10, 10]], [-18, [-4, 4]], [-25, [-11, 0, 11]], [-31, [-6, 6]]]) for (const x of xs) { const i = k++;
       o.push({ parts: lamp(shades[i % 4]), home: [x, z, 0], scale: 1.3, stagger: .05, move(t, { T, BEAT, seg, eo }) {
@@ -397,7 +397,7 @@ FILMS.lamps = {
   },
   frame(t, { OBJ, T, scene }) {   // lamps die one by one at T.on, hall goes dim
     for (const O of OBJ) for (const P of O.parts) if (P.p.lamp) { const off = T.on + (O.i % 5) * .03; P.m.material.emissiveIntensity = t < off ? 2.4 * (t > off - .12 ? (Math.floor(t * 24) % 2 ? .2 : 1) : 1) : 0; }
-    if (t > T.on + .15) { const k = t > T.card ? 1 : .3; scene.traverse(x => { if (x.isLight) x.intensity *= k; else if (x.isMesh && x.material && x.material.emissive?.getHexString() === 'fff3c8') x.material.emissiveIntensity *= k; }); }
+    if (t > T.on + .15) { const k = t > T.card ? 1 : .1; scene.traverse(x => { if (x.isLight) x.intensity *= k; else if (x.isMesh && x.material && x.material.emissive?.getHexString() === 'fff3c8') x.material.emissiveIntensity *= k; }); }
   },
   events: (T, BEAT) => { const e = []; for (let i = 0; i < 5; i++) e.push(['click', 3.7 + i * .03, { v: 1 }]); e.push(['ding', 3.85]); for (let i = 0; i < 10; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
 };
