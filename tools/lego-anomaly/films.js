@@ -373,3 +373,78 @@ FILMS.pool = { ...FILMS.generate,
   },
 };
 function side2(k) { return k % 4 === 1 ? -1 : 1; }
+
+// ——————————————————— 15–17 (20.12): solstice + Christmas
+const Cn = (r, h, c, x, y, z, o = {}) => ({ k: 'c', r, h, c, x, y, z, ...o });
+FILMS.lamps = {
+  hook: 'RULE #10: tonight the lamps never come back on', hookRed: true,
+  title: 'THE LONGEST NIGHT', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Floor lamps in the Backrooms…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, 'The lamps went out.'], [4.35, 5.95, 'Something was under every shade'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Lights out.']],
+  objects() {
+    const o = [], shades = ['#f4e3b0', '#f1c27d', '#e9d8a6', '#ffd9a0'];
+    const lamp = c => [P(3, 3, COL.dgray, 0, 0, 0), ...[0, 1, 2, 3, 4, 5, 6].map(i => Rd(.35, BRICK, COL.dgray, 0, PLATE + i * BRICK, 0)),
+      Cn(2.2, 2.6, c, 0, PLATE + 7 * BRICK, 0, { glow: '#ffe2a0', gi: 2.4, on: 0, lamp: true }),
+      ...EYES(PLATE + 7 * BRICK + .5, 1.55, .5, 3.85, .35)];
+    let k = 0;
+    for (const [z, xs] of [[-12, [-10, 10]], [-18, [-4, 4]], [-25, [-11, 0, 11]], [-31, [-6, 6]]]) for (const x of xs) { const i = k++;
+      o.push({ parts: lamp(shades[i % 4]), home: [x, z, 0], scale: 1.3, stagger: .05, move(t, { T, BEAT, seg, eo }) {
+        let zz = z, y = 0; const b = (t - T.drop) / BEAT - (i % 3) * .3;
+        if (b > 0) { const ph = seg(b % 1, 0, .3); zz = z + (Math.floor(b) + eo(ph)) * 2.1; y = Math.sin(ph * Math.PI) * .8; }
+        if (t > T.run) zz += (t - T.run) * 5;
+        return { x, z: zz, y, ry: t > T.drop ? Math.sin(t * 6 + i) * .1 : 0 };
+      } }); }
+    return o;
+  },
+  frame(t, { OBJ, T, scene }) {   // lamps die one by one at T.on, hall goes dim
+    for (const O of OBJ) for (const P of O.parts) if (P.p.lamp) { const off = T.on + (O.i % 5) * .03; P.m.material.emissiveIntensity = t < off ? 2.4 * (t > off - .12 ? (Math.floor(t * 24) % 2 ? .2 : 1) : 1) : 0; }
+    if (t > T.on + .15) { const k = t > T.card ? 1 : .3; scene.traverse(x => { if (x.isLight) x.intensity *= k; else if (x.isMesh && x.material && x.material.emissive?.getHexString() === 'fff3c8') x.material.emissiveIntensity *= k; }); }
+  },
+  events: (T, BEAT) => { const e = []; for (let i = 0; i < 5; i++) e.push(['click', 3.7 + i * .03, { v: 1 }]); e.push(['ding', 3.85]); for (let i = 0; i < 10; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
+};
+FILMS.presents = {
+  hook: 'RULE #11: never open the last present', hookRed: true,
+  title: 'THE LAST PRESENT', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Presents in the Backrooms…'], [2.4, 3.65, '…they wrap themselves'], [3.7, 4.3, 'I opened the last one.'], [4.35, 5.95, 'Now they ALL want to open'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Merry Christmas.']],
+  objects() {
+    const o = [], wr = [[COL.red, COL.yellow], [COL.green, COL.red], [COL.blue, COL.white], ['#a5499b', COL.yellow], [COL.white, COL.red], [COL.azure, COL.white]];
+    const gift = ([c, rb], s) => { const p = [];
+      for (let i = 0; i < s; i++) p.push(B(4, 4, c, 0, i * BRICK, 0), B(1, 1, rb, 0, i * BRICK, 2.05, { tile: true, sx: .8, sz: .12 }), B(1, 1, rb, 2.05, i * BRICK, 0, { tile: true, sx: .12, sz: .8 }));
+      p.push(B(1, 1, '#100', 0, s * BRICK - .2, 0, { tile: true, sx: 3.6, sz: 3.6, h: .2 }), ...EYES(s * BRICK - .05, .6, .6, 99, .45).map(e => ({ ...e, sy: .5 })),
+        P(5, 5, c, 0, s * BRICK, 0, { pivot: 1 }), P(1, 5, rb, 0, s * BRICK + PLATE, 0, { pivot: 1, tile: true, sx: .8 }), Rd(.6, .6, rb, -.7, s * BRICK + 2 * PLATE, 0, { pivot: 1 }), Rd(.6, .6, rb, .7, s * BRICK + 2 * PLATE, 0, { pivot: 1 }));
+      return p; };
+    const spots = [[-10, -12, 3], [10, -12, 2], [-4, -18, 2], [4, -19, 3], [-11, -26, 2], [0, -27, 4], [11, -26, 3]];
+    spots.forEach(([x, z, s], i) => { const tOpen = i === 5 ? 3.7 : 4.35 + ((i * 3) % 7) * .16;
+      o.push({ parts: gift(wr[i % 6], s).map(p => p.glow ? { ...p, on: tOpen + .1 } : p), home: [x, z, 0], scale: 1.25, stagger: .04, pivot: [0, s * BRICK + .1, -2.5], move(t, { T, BEAT, seg, eo }) {
+        const pivx = -1.9 * eo(seg(t, tOpen, tOpen + .2)); let zz = z, y = 0; const b = (t - T.drop) / BEAT - 1 - (i % 3) * .3;
+        if (b > 0) { const ph = seg(b % 1, 0, .35); zz = z + (Math.floor(b) + eo(ph)) * 2.2; y = Math.sin(ph * Math.PI) * 1.2; }
+        if (t > T.run) zz += (t - T.run) * 5;
+        return { x, z: zz, y, ry: 0, pivx };
+      } }); });
+    return o;
+  },
+  events: (T, BEAT) => { const e = [['creak', 3.7, { v: 1 }], ['ding', 3.8]]; for (let i = 0; i < 6; i++) e.push(['click', 4.35 + i * .16, { v: .8 }]); for (let i = 1; i < 10; i++) e.push(['hop', T.drop + (i + .35) * BEAT, { v: .7 }]); return e; },
+};
+FILMS.trees = {
+  hook: 'Which Christmas tree just moved?', hookRed: false,
+  title: 'THE CHRISTMAS FOREST', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Christmas trees in the Backrooms…'], [2.4, 3.65, '…they decorate themselves'], [3.7, 4.3, 'The lights turned red.'], [4.35, 5.95, 'They are not decorations…'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Ho. Ho. Ho.']],
+  objects() {
+    const o = [], greens = ['#237841', '#1e6b3a', '#2c8a4b'];
+    const tree = i => { const g = greens[i % 3], p = [B(2, 2, '#6b4a2b', 0, 0, 0), B(2, 2, '#6b4a2b', 0, BRICK, 0),
+      Cn(3.6, 3, g, 0, 2 * BRICK, 0), Cn(2.9, 2.8, g, 0, 2 * BRICK + 2.1, 0), Cn(2.1, 2.6, g, 0, 2 * BRICK + 4.1, 0),
+      Rd(.45, .45, COL.yellow, 0, 2 * BRICK + 6.6, 0, { glow: '#ffd23a', gi: 3, on: 0 })];
+      const balls = [[-1.6, 3.4, 1.9], [1.5, 3.2, 1.9], [-1.1, 5.5, 1.5], [1.2, 5.4, 1.5], [0, 7.4, 1.1], [2.4, 3.0, .6], [-2.4, 3.0, .6]];
+      balls.forEach(([x, y, z], j) => p.push(Rd(.32, .4, [COL.blue, COL.orange, COL.white][j % 3], x, y, z, { glow: '#ff2a1a', gi: 6, on: 3.7 + j * .02 })));
+      return p; };
+    let k = 0;
+    for (const [z, xs] of [[-12, [-10, 10]], [-19, [-4.5, 4.5]], [-26, [-11, 0, 11]], [-33, [-6, 6]]]) for (const x of xs) { const i = k++;
+      o.push({ parts: tree(i), home: [x, z, 0], scale: 1.3, stagger: .05, move(t, { T, BEAT, seg, eo }) {
+        let zz = z, y = 0; const b = (t - T.drop) / BEAT - (i % 3) * .3;
+        if (b > 0) { const ph = seg(b % 1, 0, .3); zz = z + (Math.floor(b) + eo(ph)) * 2.2; y = Math.sin(ph * Math.PI) * 1.1; }
+        if (t > T.run) zz += (t - T.run) * 5;
+        return { x, z: zz, y, ry: t > T.drop ? Math.sin(t * 5 + i) * .12 : 0 };
+      } }); }
+    return o;
+  },
+  events: (T, BEAT) => { const e = [['ding', 3.7], ['ding', 3.9]]; for (let i = 0; i < 10; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
+};
