@@ -448,3 +448,28 @@ FILMS.trees = {
   },
   events: (T, BEAT) => { const e = [['ding', 3.7], ['ding', 3.9]]; for (let i = 0; i < 10; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
 };
+// ——————————————————— 18 (21.12): snowmen
+FILMS.snowmen = {
+  hook: 'RULE #12: never build the last snowman', hookRed: true,
+  title: 'THE LAST SNOWMAN', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Snowmen in the Backrooms…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, 'I took the last carrot.'], [4.35, 5.95, 'Now they ALL want it back'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Let it snow.']],
+  objects() {
+    const o = [], scarf = [COL.red, COL.green, COL.blue, COL.orange], W = '#f4f7fb';
+    const man = i => [Rd(2, BRICK, W, 0, 0, 0), Rd(2, BRICK, W, 0, BRICK, 0), Rd(1.5, BRICK, W, 0, 2 * BRICK, 0), Rd(1.5, BRICK, W, 0, 3 * BRICK, 0),
+      Rd(1.7, PLATE, scarf[i % 4], 0, 4 * BRICK - PLATE, 0), Rd(1.1, BRICK, W, 0, 4 * BRICK, 0), Rd(1.1, BRICK, W, 0, 5 * BRICK, 0),
+      Rd(1.5, PLATE, '#151515', 0, 6 * BRICK, 0), Rd(.95, BRICK, '#151515', 0, 6 * BRICK + PLATE, 0),
+      B(1, 1, '#151515', 0, 2 * BRICK + .5, 1.52, { tile: true, sx: .35, sz: .15, h: .35 }), B(1, 1, '#151515', 0, 3 * BRICK + .3, 1.52, { tile: true, sx: .35, sz: .15, h: .35 }),
+      ...(i === 4 ? [] : [B(1, 1, '#ff7a1a', 0, 4 * BRICK + .55, 1.35, { tile: true, sx: .35, sz: .9, h: .35 })]),
+      ...EYES(5 * BRICK + .45, 1.12, .42, i === 4 ? 3.7 : 4.0 + (i % 5) * .05, .32)];
+    let k = 0;
+    for (const [z, xs] of [[-12, [-10, 10]], [-19, [-4.5, 4.5]], [-26, [-11, 0, 11]], [-33, [-6, 6]]]) for (const x of xs) { const i = k++;
+      o.push({ parts: man(i), home: [x, z, 0], scale: 1.3, stagger: .05, move(t, { T, BEAT, seg, eo }) {
+        let zz = z, y = 0; const b = (t - T.drop) / BEAT - (i % 3) * .3;
+        if (b > 0) { const ph = seg(b % 1, 0, .3); zz = z + (Math.floor(b) + eo(ph)) * 2.2; y = Math.sin(ph * Math.PI) * 1.1; }
+        if (t > T.run) zz += (t - T.run) * 5;
+        return { x, z: zz, y, ry: t > T.drop ? Math.sin(t * 5 + i) * .12 : 0 };
+      } }); }
+    return o;
+  },
+  events: (T, BEAT) => { const e = [['ding', 3.7], ['ding', 3.9]]; for (let i = 0; i < 10; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
+};
