@@ -503,3 +503,30 @@ FILMS.gingerbread = {
   },
   events: (T, BEAT) => { const e = [['ding', 3.7], ['ding', 3.85]]; for (let i = 0; i < 10; i++) e.push(['hop', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
 };
+
+// ——————————————————— 20 (25.12 evening): New Year fireworks
+FILMS.rockets = {
+  hook: 'RULE #14: never count down to midnight', hookRed: true,
+  title: 'THE MIDNIGHT ROCKETS', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Fireworks in the Backrooms…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, '3… 2… 1…'], [4.35, 5.95, "They didn't go UP…"], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Happy New Year.']],
+  objects() {
+    const o = [], cols = [[COL.red, COL.white], [COL.blue, COL.yellow], [COL.green, COL.white], ['#a5499b', COL.yellow], [COL.orange, COL.white], [COL.azure, COL.red]];
+    const rocket = (i, [c, s]) => [P(3, 3, COL.dgray, 0, 0, 0),
+      Rd(1.2, BRICK, c, 0, PLATE, 0), Rd(1.2, PLATE, s, 0, PLATE + BRICK, 0), Rd(1.2, BRICK, c, 0, 2 * PLATE + BRICK, 0),
+      Rd(1.2, PLATE, s, 0, 2 * PLATE + 2 * BRICK, 0), Rd(1.2, BRICK, c, 0, 3 * PLATE + 2 * BRICK, 0), Rd(1.2, BRICK, c, 0, 3 * PLATE + 3 * BRICK, 0),
+      Cn(1.45, 2.4, s === COL.white ? COL.red : s, 0, 3 * PLATE + 4 * BRICK, 0),
+      Rd(.18, .9, '#3a2a1a', 0, 3 * PLATE + 4 * BRICK + 2.4, 0), Rd(.3, .3, COL.yellow, 0, 3 * PLATE + 4 * BRICK + 3.3, 0, { glow: '#ffb020', gi: 8, on: 3.7 + (i % 4) * .08 }),
+      ...EYES(3 * PLATE + 3 * BRICK + .5, 1.22, .45, 3.7 + (i % 5) * .05, .34)];
+    let k = 0;
+    for (const [z, xs] of [[-12, [-10, 10]], [-19, [-4.5, 4.5]], [-26, [-11, 0, 11]], [-33, [-6, 6]]]) for (const x of xs) { const i = k++;
+      o.push({ parts: rocket(i, cols[i % 6]), home: [x, z, 0], scale: 1.3, stagger: .05, move(t, { T, BEAT, seg, eo }) {
+        let zz = z, y = 0; const b = (t - T.drop) / BEAT - (i % 3) * .3;
+        if (t > T.on && t < T.drop) y = Math.abs(Math.sin((t - T.on) * 40 + i)) * .25;   // shaking before launch
+        if (b > 0) { const ph = seg(b % 1, 0, .3); zz = z + (Math.floor(b) + eo(ph)) * 2.3; y = Math.sin(ph * Math.PI) * 1.4; }
+        if (t > T.run) zz += (t - T.run) * 5.5;
+        return { x, z: zz, y, rx: b > 0 ? .25 : 0, ry: t > T.drop ? Math.sin(t * 5 + i) * .12 : 0 };
+      } }); }
+    return o;
+  },
+  events: (T, BEAT) => { const e = [['click', 3.7, { v: .8 }], ['click', 3.9, { v: .8 }], ['click', 4.1, { v: .8 }], ['ding', 4.3]]; for (let i = 0; i < 10; i++) e.push(['hop', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
+};
