@@ -473,3 +473,33 @@ FILMS.snowmen = {
   },
   events: (T, BEAT) => { const e = [['ding', 3.7], ['ding', 3.9]]; for (let i = 0; i < 10; i++) e.push(['thump', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
 };
+
+// ——————————————————— 19 (25.12): gingerbread
+FILMS.gingerbread = {
+  hook: 'RULE #13: never eat the last cookie', hookRed: true,
+  title: 'THE LAST GINGERBREAD', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'A bakery in the Backrooms…'], [2.4, 3.65, '…the cookies bake themselves'], [3.7, 4.3, 'I took a bite.'], [4.35, 5.95, 'Now they ALL want a bite'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Catch me if you can.']],
+  objects() {
+    const o = [], G = '#a0582a', ICE = '#fbfbf6', BTN = [COL.red, COL.green, COL.blue, COL.yellow];
+    const man = i => [
+      B(1, 1, G, -.8, 0, 0), B(1, 1, G, .8, 0, 0), B(1, 1, G, -.8, BRICK, 0), B(1, 1, G, .8, BRICK, 0),
+      B(3, 1, G, 0, 2 * BRICK, 0), B(3, 1, G, 0, 3 * BRICK, 0), B(3, 1, G, 0, 4 * BRICK, 0),
+      B(1, 1, G, -2, 4 * BRICK, 0), B(1, 1, G, 2, 4 * BRICK, 0), B(1, 1, G, -2.9, 3.6 * BRICK, 0), B(1, 1, G, 2.9, 3.6 * BRICK, 0),
+      P(3, 1, ICE, 0, 2 * BRICK - PLATE * .5, .08, { tile: true }),
+      B(1, 1, BTN[i % 4], 0, 2 * BRICK + .5, .52, { tile: true, sx: .45, sz: .15, h: .35 }), B(1, 1, BTN[(i + 1) % 4], 0, 3 * BRICK + .5, .52, { tile: true, sx: .45, sz: .15, h: .35 }),
+      Rd(1.3, BRICK, G, 0, 5 * BRICK, 0), Rd(1.3, BRICK, G, 0, 6 * BRICK, 0), Rd(1.05, PLATE, G, 0, 7 * BRICK, 0),
+      B(1, 1, ICE, 0, 5 * BRICK + .25, 1.25, { tile: true, sx: .9, sz: .12, h: .25 }),
+      ...(i === 3 ? [] : [B(1, 1, ICE, 0, 7 * BRICK - .2, .2, { tile: true, sx: 2.2, sz: .2, h: .25 })]),
+      ...EYES(6 * BRICK + .4, 1.22, .45, 3.7 + (i % 5) * .05, .34)];
+    let k = 0;
+    for (const [z, xs] of [[-12, [-9, 9]], [-19, [-4, 4]], [-26, [-10, 0, 10]], [-33, [-5, 5]]]) for (const x of xs) { const i = k++;
+      o.push({ parts: man(i), home: [x, z, 0], scale: 1.3, stagger: .05, move(t, { T, BEAT, seg, eo }) {
+        let zz = z, y = 0, rz = 0; const b = (t - T.drop) / BEAT - (i % 3) * .3;
+        if (b > 0) { const ph = seg(b % 1, 0, .3); zz = z + (Math.floor(b) + eo(ph)) * 2.4; y = Math.sin(ph * Math.PI) * 1.3; rz = Math.sin(b * Math.PI) * .18; }
+        if (t > T.run) zz += (t - T.run) * 5.5;
+        return { x, z: zz, y, rz, ry: t > T.drop ? Math.sin(t * 5 + i) * .12 : 0 };
+      } }); }
+    return o;
+  },
+  events: (T, BEAT) => { const e = [['ding', 3.7], ['ding', 3.85]]; for (let i = 0; i < 10; i++) e.push(['hop', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
+};
