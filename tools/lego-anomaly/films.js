@@ -530,3 +530,98 @@ FILMS.rockets = {
   },
   events: (T, BEAT) => { const e = [['click', 3.7, { v: .8 }], ['click', 3.9, { v: .8 }], ['click', 4.1, { v: .8 }], ['ding', 4.3]]; for (let i = 0; i < 10; i++) e.push(['hop', T.drop + (i + .3) * BEAT, { v: .8 }]); return e; },
 };
+
+// ——————————————————— 21–26 (27.12): New Year week
+const GRID = [[-12, [-10, 10]], [-19, [-4.5, 4.5]], [-26, [-11, 0, 11]], [-33, [-6, 6]]];
+const march = (x, z, i, k = 2.2, jump = 1.1, sway = .12) => (t, { T, BEAT, seg, eo }) => {
+  let zz = z, y = 0; const b = (t - T.drop) / BEAT - (i % 3) * .3;
+  if (b > 0) { const ph = seg(b % 1, 0, .3); zz = z + (Math.floor(b) + eo(ph)) * k; y = Math.sin(ph * Math.PI) * jump; }
+  if (t > T.run) zz += (t - T.run) * 5.2;
+  return { x, z: zz, y, ry: t > T.drop ? Math.sin(t * 5 + i) * sway : 0 };
+};
+const onGrid = (make, scale = 1.3, opts = {}) => { const o = []; let k = 0;
+  for (const [z, xs] of GRID) for (const x of xs) { const i = k++; o.push({ parts: make(i), home: [x, z, 0], scale, stagger: .05, move: march(x, z, i, opts.k, opts.jump, opts.sway) }); }
+  return o; };
+const thumps = (T, BEAT, kind = 'thump') => { const e = []; for (let i = 0; i < 10; i++) e.push([kind, T.drop + (i + .3) * BEAT, { v: .8 }]); return e; };
+
+FILMS.wish = {
+  hook: 'RULE #15: never make a wish at midnight', hookRed: true,
+  title: 'THE WISH CANDLES', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Candles in the Backrooms…'], [2.4, 3.65, '…they light themselves'], [3.7, 4.3, 'I made a wish.'], [4.35, 5.95, 'They ALL heard it…'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Wish granted.']],
+  objects() {
+    const wax = ['#f4f4f1', '#f6d7e4', '#d9ecf7', '#fbe7b0', '#e6f5d8'];
+    return onGrid(i => { const c = wax[i % 5], n = 4 + (i % 3); return [P(4, 4, '#c9a24a', 0, 0, 0), P(3, 3, '#e8c75a', 0, PLATE, 0),
+      ...Array.from({ length: n }, (_, j) => Rd(1.1, BRICK, c, 0, 2 * PLATE + j * BRICK, 0)),
+      Rd(.12, .6, '#222', 0, 2 * PLATE + n * BRICK, 0), Cn(.32, .9, '#ffb020', 0, 2 * PLATE + n * BRICK + .5, 0, { glow: '#ffb020', gi: 7, on: 2.5 + (i % 5) * .12 }),
+      ...EYES(2 * PLATE + (n - 1.3) * BRICK, 1.12, .42, 3.75 + (i % 5) * .05, .32)]; });
+  },
+  events: (T, BEAT) => { const e = [['ding', 3.7], ['ding', 3.95]]; for (let i = 0; i < 5; i++) e.push(['click', 2.5 + i * .12, { v: .5 }]); return e.concat(thumps(T, BEAT)); },
+};
+FILMS.party = {
+  hook: 'Everybody is partying tonight… except me', hookRed: false,
+  title: 'THE ENDLESS PARTY', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'New Year’s Eve in the Backrooms…'], [2.4, 3.65, '…the party builds itself'], [3.7, 4.3, 'The music started.'], [4.35, 5.95, 'They want ME to dance'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Party never ends.']],
+  objects() {
+    const hats = [[COL.red, COL.yellow], [COL.blue, COL.white], [COL.green, COL.yellow], ['#a5499b', COL.lime], [COL.orange, COL.azure], [COL.azure, COL.red]];
+    const o = onGrid(i => { const [h, s] = hats[i % 6]; return [P(3, 3, COL.dgray, 0, 0, 0),
+      Rd(1.3, BRICK, h, 0, PLATE, 0), Rd(1.3, PLATE, s, 0, PLATE + BRICK, 0), Rd(1.3, BRICK, h, 0, 2 * PLATE + BRICK, 0),
+      Rd(1.05, BRICK, '#f2cd37', 0, 2 * PLATE + 2 * BRICK, 0), Rd(1.05, BRICK, '#f2cd37', 0, 2 * PLATE + 3 * BRICK, 0),
+      Cn(1.1, 2.6, h, 0, 2 * PLATE + 4 * BRICK, 0), Rd(.4, .4, s, 0, 2 * PLATE + 4 * BRICK + 2.6, 0, { glow: '#ffffff', gi: 2, on: 3.7 }),
+      ...EYES(2 * PLATE + 3 * BRICK + .4, 1.08, .4, 4.0 + (i % 5) * .05, .32)]; }, 1.3, { jump: 1.5, sway: .35 });
+    const ball = []; for (let a = 0; a < 8; a++) for (let b = 0; b < 4; b++) ball.push(B(1, 1, ['#d8dde2', '#a0a5a9', '#ffffff'][(a + b) % 3], Math.cos(a * Math.PI / 4) * 2.2 * Math.sin((b + .5) * Math.PI / 4), b * 1.1, Math.sin(a * Math.PI / 4) * 2.2 * Math.sin((b + .5) * Math.PI / 4), { glow: '#ffffff', gi: 1.5, on: 3.7 }));
+    o.push({ parts: ball, home: [0, -20, 0], scale: 1.2, stagger: .02, move(t) { return { x: 0, z: -20, y: 14, ry: t > 3.7 ? (t - 3.7) * 2.5 : 0 }; } });
+    return o;
+  },
+  events: (T, BEAT) => [['ding', 3.7], ['swoosh', 4.3]].concat(thumps(T, BEAT, 'hop')),
+};
+FILMS.loading = { ...FILMS.generate,
+  hook: 'BACKROOMS LOADING… 0%', hookRed: true,
+  title: 'LOADING 100%', sub: 'EVERY ROOM IS GENERATED AS YOU WALK',
+  lines: [[.5, 2.3, '0%… nothing is here yet'], [2.4, 4.3, '37%… it builds as I run'], [4.35, 5.95, '84%… same room. again.'], [5.95, 7.3, '99%…'], [7.3, 8.6, '100%. You can never leave.']],
+  events: () => [['click', .6], ['click', 2.5], ['click', 4.4], ['swoosh', 4.3], ['click', 6.0], ['ding', 7.3]],
+};
+FILMS.phones = {
+  hook: 'RULE #16: never answer the phone', hookRed: true,
+  title: 'THE RINGING HALL', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Old phones in the Backrooms…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, 'One rang. I answered.'], [4.35, 5.95, '“We are right behind you.”'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Missed call.']],
+  objects() {
+    const cs = [COL.red, '#1b2a34', COL.green, COL.white, COL.orange, COL.azure];
+    return onGrid(i => { const c = cs[i % 6]; return [P(3, 3, COL.dgray, 0, 0, 0), Rd(.35, BRICK, COL.dgray, 0, PLATE, 0), Rd(.35, BRICK, COL.dgray, 0, PLATE + BRICK, 0),
+      B(4, 3, c, 0, PLATE + 2 * BRICK, 0), B(4, 3, c, 0, PLATE + 3 * BRICK, 0, { h: PLATE * 2 }),
+      B(1, 1, '#fbf3dc', 0, PLATE + 2 * BRICK - .2, 1.52, { tile: true, sx: 2.2, sz: .12, h: 2.0 }),
+      ...[0, 1, 2, 3, 4, 5].map(j => B(1, 1, '#111', Math.cos(j * 1.05) * .65, PLATE + 2 * BRICK + .8 + Math.sin(j * 1.05) * .65, 1.6, { tile: true, sx: .25, sz: .08, h: .25 })),
+      B(5, 1, c, 0, PLATE + 3 * BRICK + PLATE * 2, 0, { h: .6 }), B(1, 1, c, -2.2, PLATE + 3 * BRICK + PLATE * 2 + .6, 0), B(1, 1, c, 2.2, PLATE + 3 * BRICK + PLATE * 2 + .6, 0),
+      ...EYES(PLATE + 3 * BRICK + .25, 1.55, .9, 3.7 + (i % 5) * .05, .35)]; });
+  },
+  events: (T, BEAT) => { const e = [['ding', 3.7], ['ding', 3.78], ['ding', 3.86], ['click', 4.0, { v: 1 }]]; for (let i = 0; i < 6; i++) e.push(['ding', 4.35 + i * .15, { v: .4 }]); return e.concat(thumps(T, BEAT)); },
+};
+FILMS.beds = {
+  hook: 'RULE #17: never fall asleep here', hookRed: true,
+  title: 'THE BEDROOM HALL', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Beds in the Backrooms…'], [2.4, 3.65, '…they make themselves'], [3.7, 4.3, 'I closed my eyes.'], [4.35, 5.95, 'Something was under EVERY blanket'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Sweet dreams.']],
+  objects() {
+    const bl = [COL.blue, COL.red, COL.green, '#a5499b', COL.orange, COL.azure];
+    return onGrid(i => { const c = bl[i % 6]; return [
+      ...[[-1.5, -2.5], [1.5, -2.5], [-1.5, 2.5], [1.5, 2.5]].map(([x, z]) => B(1, 1, '#6b4a2b', x, 0, z)),
+      B(4, 6, '#8a5a2b', 0, BRICK, 0, { h: PLATE * 2 }), B(4, 6, COL.white, 0, BRICK + 2 * PLATE, 0, { h: PLATE * 2 }),
+      B(4, 1, '#8a5a2b', 0, BRICK, -3.2, { h: 2 * BRICK }), B(4, 1, '#8a5a2b', 0, 2 * BRICK, -3.2),
+      B(3, 1, '#fbfbf6', 0, BRICK + 4 * PLATE, -2.2, { h: PLATE * 2 }),
+      B(4, 4, c, 0, BRICK + 4 * PLATE, .8, { h: PLATE * 2 }), B(3, 3, c, 0, BRICK + 6 * PLATE, .9, { h: BRICK }),
+      ...EYES(BRICK + 6 * PLATE + .55, 2.42, .5, 3.85 + (i % 5) * .05, .38)]; }, 1.25, { jump: .9 });
+  },
+  events: (T, BEAT) => [['creak', 3.7, { v: .8 }], ['ding', 3.9]].concat(thumps(T, BEAT)),
+};
+FILMS.ducks = {
+  hook: 'Spot the duck that is NOT a duck', hookRed: false,
+  title: 'THE DUCK TEMPLE', sub: 'ANOMALY', center: V(0, 0, -18),
+  lines: [[.5, 2.3, 'Rubber ducks in the Backrooms…'], [2.4, 3.65, '…they build themselves'], [3.7, 4.3, 'Did you spot it?'], [4.35, 5.95, 'Too late. They ALL woke up'], [5.95, 7.3, 'RUN!'], [7.3, 8.6, 'Quack.']],
+  objects() {
+    return onGrid(i => { const odd = i === 6, Y = '#f5c518';
+      return [Rd(1.9, BRICK, Y, 0, 0, 0), Rd(1.9, BRICK, Y, 0, BRICK, 0), B(2, 1, Y, 0, BRICK, -2.0, { h: BRICK }), P(2, 1, Y, 0, 2 * BRICK, -2.1),
+        Rd(1.25, BRICK, Y, 0, 2 * BRICK, .6), Rd(1.25, BRICK, Y, 0, 3 * BRICK, .6),
+        B(1, 1, COL.orange, 0, 2 * BRICK + .6, 1.95, { tile: true, sx: 1.2, sz: .9, h: .45 }),
+        B(1, 1, '#111', -.6, 3 * BRICK + .4, 1.72, { tile: true, sx: .3, sz: .12, h: .3 }), B(1, 1, '#111', .6, 3 * BRICK + .4, 1.72, { tile: true, sx: .3, sz: .12, h: .3 }),
+        ...EYES(3 * BRICK + .4, 1.8, .6, odd ? 1.2 : 3.75 + (i % 5) * .05, .34).map(e => odd ? { ...e, gi: 2.5 } : e)]; }, 1.35, { jump: 1.3 });
+  },
+  events: (T, BEAT) => [['ding', 3.7], ['ding', 3.85]].concat(thumps(T, BEAT, 'hop')),
+};
